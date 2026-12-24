@@ -27,6 +27,7 @@
     ontouchmove?: (e: TouchEvent) => void;
     ontouchend?: (e: TouchEvent) => void;
     onload?: (img: HTMLImageElement) => void;
+    onerror?: () => void;
     fadeToken?: unknown;
     fade?: boolean;
   }
@@ -43,6 +44,7 @@
     ontouchmove,
     ontouchend,
     onload: onLoadCallback,
+    onerror: onErrorCallback,
     fadeToken,
     fade: fadeEnabled = true,
   }: Props = $props();
@@ -64,6 +66,7 @@
     isLoaded = true;
     onLoadCallback?.(e.currentTarget as HTMLImageElement);
   }}
+  onerror={() => onErrorCallback?.()}
   {onmouseenter}
   {onmouseleave}
   {onclick}

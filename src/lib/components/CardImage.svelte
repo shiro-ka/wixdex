@@ -45,7 +45,9 @@
   }: Props = $props();
 
   let isImageLoaded = $state(false);
+  let isSettled = $state(false);
   let isLandscape = $state(false);
+  let ratio = $state('63 / 88');
   const hasLifeBurst = $derived(card.lifeBurst === true);
   const rotated = $derived(rotateLandscape && isLandscape);
 </script>
@@ -53,6 +55,9 @@
 <div
   class="frame"
   class:rotated
+  data-suisou-item="frame"
+  style:aspect-ratio={rotated ? undefined : ratio}
+  aria-busy={isSettled ? undefined : 'true'}
 >
   <LazyImage
     {src}
@@ -69,7 +74,12 @@
     {ontouchend}
     onload={(img) => {
       isImageLoaded = true;
+      isSettled = true;
       isLandscape = img.naturalWidth > img.naturalHeight;
+      ratio = `${img.naturalWidth} / ${img.naturalHeight}`;
+    }}
+    onerror={() => {
+      isSettled = true;
     }}
   />
   {#if showLifeBurst && hasLifeBurst && isImageLoaded}
@@ -105,14 +115,11 @@
     cursor: pointer;
   }
 
-  .frame {
-    position: relative;
-    display: block;
-    width: 100%;
+  .frame :global(img) {
+    object-fit: contain;
   }
   .frame.rotated {
     aspect-ratio: 12 / 17;
-    overflow: hidden;
     container-type: size;
   }
 
