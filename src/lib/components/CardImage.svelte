@@ -116,6 +116,7 @@
   }
 
   .frame {
+    position: relative;
     width: 100%;
   }
   .frame :global(img) {
