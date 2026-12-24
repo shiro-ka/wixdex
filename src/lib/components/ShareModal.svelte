@@ -317,6 +317,10 @@
   .fix {
     flex: none;
   }
+  .fix:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
   .pick-all {
     user-select: all;
   }
