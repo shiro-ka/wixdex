@@ -3,6 +3,9 @@ import { defineConfig } from 'vite';
 import { SvelteKitPWA } from '@vite-pwa/sveltekit';
 
 export default defineConfig({
+  ssr: {
+    external: ['@cf-wasm/og', '@cf-wasm/og/workerd', '@cf-wasm/resvg', '@cf-wasm/satori', '@cf-wasm/internals'],
+  },
   plugins: [
     sveltekit(),
     SvelteKitPWA({

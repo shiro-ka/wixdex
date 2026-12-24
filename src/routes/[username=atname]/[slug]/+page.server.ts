@@ -16,5 +16,6 @@ export const load: PageServerLoad = async (event) => {
   const deck = await decks.getPublicDeckBySlug(resolved.user.id, event.params.slug);
   if (!deck) error(404, 'このデッキは存在しないか、非公開です。');
 
-  return { deck, atName: resolved.atName };
+  const ogImage = `${event.url.origin}/${canonical}/${encodeURIComponent(event.params.slug)}/og.png?v=${deck.updatedAt}`;
+  return { deck, atName: resolved.atName, ogImage, ogImageAlt: `${deck.name} — wixdex` };
 };

@@ -42,6 +42,7 @@
   "dependencies": {
     "@atproto/jwk-jose": "^0.1.11",
     "@atproto/oauth-client-node": "^0.3.17",
+    "@cf-wasm/og": "0.3.7",
     "@tanstack/svelte-virtual": "^3.13.28",
     "dompurify": "^3.4.7",
     "marked": "^15.0.0",
