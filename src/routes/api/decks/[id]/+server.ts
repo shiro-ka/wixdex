@@ -3,6 +3,7 @@ import type { RequestHandler } from './$types';
 import { ctx } from '$lib/server/context';
 import { deckUpsertSchema } from '../_schema';
 import { validateSlug } from '$lib/utils/atName';
+import { deleteDeckOg } from '$lib/server/og/store';
 
 export const GET: RequestHandler = async (event) => {
   if (!event.locals.user) error(401, 'Unauthorized');
@@ -20,6 +21,7 @@ export const PUT: RequestHandler = async (event) => {
   const { decks } = ctx(event);
   const deck = await decks.updateDeck(event.params.id, event.locals.user.id, parsed.data);
   if (!deck) error(404, 'Not found');
+  if (!deck.isPublic) event.platform?.context.waitUntil(deleteDeckOg(ctx(event).env.OG_IMAGES, deck.id));
   return json(deck);
 };
 
@@ -41,5 +43,6 @@ export const DELETE: RequestHandler = async (event) => {
   const { decks } = ctx(event);
   const ok = await decks.deleteDeck(event.params.id, event.locals.user.id);
   if (!ok) error(404, 'Not found');
+  event.platform?.context.waitUntil(deleteDeckOg(ctx(event).env.OG_IMAGES, event.params.id));
   return new Response(null, { status: 204 });
 };

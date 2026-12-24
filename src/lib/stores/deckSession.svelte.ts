@@ -1,12 +1,16 @@
 import type { Card, DeckSummary } from '$lib/types';
 import type { CloudDeckSync } from './cloudDeckSync.svelte';
 import type { DeckBuilderStore } from './deckBuilder.svelte';
+import { requestOgImage } from '$lib/utils/ogRequest';
+
+export type OgState = 'idle' | 'drawing' | 'ready' | 'failed';
 
 export class DeckSessionStore {
   isDeckListOpen = $state(false);
   isDeckEditOpen = $state(false);
   isUnsavedConfirmOpen = $state(false);
   deckPendingDelete = $state<DeckSummary | null>(null);
+  ogState = $state<OgState>('idle');
 
   #pendingAction: (() => void) | null = null;
 
@@ -35,7 +39,15 @@ export class DeckSessionStore {
     this.deck.id = id;
     if (!this.deck.slug) this.deck.slug = id;
     this.deck.markSaved();
+    if (this.deck.isPublic) void this.#drawOg(id);
+    else this.ogState = 'idle';
   };
+
+  async #drawOg(id: string): Promise<void> {
+    this.ogState = 'drawing';
+    const ok = await requestOgImage(id);
+    if (this.deck.id === id) this.ogState = ok ? 'ready' : 'failed';
+  }
 
   saveOrAsk = (): void => {
     if (!this.isLoggedIn) return;

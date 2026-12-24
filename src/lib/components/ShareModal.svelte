@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Card } from '$lib/types';
+  import type { OgState } from '$lib/stores/deckSession.svelte';
   import { browser } from '$app/environment';
   import BaseModal from './BaseModal.svelte';
   import IconClipboard from '@tabler/icons-svelte/icons/clipboard';
@@ -23,6 +24,7 @@
     ownerAtName: string | null;
     currentSlug: string | null;
     isPublic: boolean;
+    ogState: OgState;
     isLoggedIn: boolean;
     rotateLandscape: boolean;
     onSetPublic: (next: boolean) => void | Promise<void>;
@@ -39,6 +41,7 @@
     ownerAtName,
     currentSlug,
     isPublic,
+    ogState,
     isLoggedIn,
     rotateLandscape,
     onSetPublic,
@@ -169,11 +172,17 @@
           {#if publicUrl}
             <div class="sec" data-suisou-item="field">
               <input type="text" readonly value={publicUrl} data-suisou-text="fs-12" class="pick-all"/>
-              <button type="button" onclick={copyLink} data-suisou-button data-suisou-text="fs-12" class="fix">
+              <button type="button" onclick={copyLink} disabled={ogState === 'drawing'} data-suisou-button data-suisou-text="fs-12" class="fix">
                 <IconClipboard size={16} />
                 {copied ? 'コピー済' : 'コピー'}
               </button>
             </div>
+
+            {#if ogState === 'drawing'}
+              <p class="sec-xs" data-suisou-text="fs-12" data-suisou="note">リンクのカードの画像を作っています…</p>
+            {:else if ogState === 'failed'}
+              <p class="sec-xs" data-suisou-text="fs-12" data-suisou="warning">リンクのカードの画像を作れませんでした。wixdex のロゴの画像で表示されます。</p>
+            {/if}
 
             {#if editingSlug}
               <div class="sec-sm">

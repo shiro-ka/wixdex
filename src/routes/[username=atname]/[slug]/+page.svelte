@@ -8,6 +8,7 @@
   import { sortMainDeck, sortLrigDeck } from '$lib/utils/cardSorting';
   import { renderMemoHtml } from '$lib/utils/markdown';
   import { cardImageUrl } from '$lib/utils/cardImages';
+  import { requestOgImage } from '$lib/utils/ogRequest';
   import CardImage from '$lib/components/CardImage.svelte';
   import PageHeader from '$lib/components/PageHeader.svelte';
 
@@ -34,6 +35,7 @@
   let renderedMemo = $derived(browser && data.deck.memo ? renderMemoHtml(data.deck.memo) : '');
 
   onMount(() => {
+    void requestOgImage(data.deck.id, 1);
     loadAllCards()
       .then((c) => {
         cards = c;

@@ -1,6 +1,6 @@
 /// <reference types="vite-plugin-pwa/info" />
 /// <reference types="vite-plugin-pwa/vanillajs" />
-import type { KVNamespace, D1Database } from '@cloudflare/workers-types';
+import type { KVNamespace, D1Database, R2Bucket } from '@cloudflare/workers-types';
 
 declare global {
   namespace App {
@@ -23,6 +23,7 @@ declare global {
         OAUTH_SESSION: KVNamespace;
         WIXDEX_SESSION: KVNamespace;
         RATE_LIMIT: KVNamespace;
+        OG_IMAGES: R2Bucket;
         OAUTH_PRIVATE_KEYS: string;
         RESEND_API_KEY?: string;
         MAIL_FROM?: string;

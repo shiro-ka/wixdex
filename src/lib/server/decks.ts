@@ -239,6 +239,31 @@ export class DeckDb {
     };
   }
 
+  async getPublicDeckForOg(id: string): Promise<{ id: string; name: string; updatedAt: number; atName: string; slots: DeckSlot[] } | null> {
+    const row = await this.d1
+      .prepare(
+        `SELECT d.id, d.name, d.updated_at, u.username, u.bluesky_handle
+         FROM decks d JOIN users u ON u.id = d.user_id
+         WHERE d.id = ? AND d.is_public = 1`
+      )
+      .bind(id)
+      .first<{ id: string; name: string; updated_at: number; username: string | null; bluesky_handle: string | null }>();
+    if (!row) return null;
+    const atName = row.username ?? row.bluesky_handle;
+    if (!atName) return null;
+    const cardRows = await this.d1
+      .prepare("SELECT slot, card_id, count FROM deck_cards WHERE deck_id = ? AND slot = 'lrig'")
+      .bind(row.id)
+      .all<{ slot: string; card_id: string; count: number }>();
+    return {
+      id: row.id,
+      name: row.name,
+      updatedAt: row.updated_at,
+      atName,
+      slots: cardRows.results.map((r) => ({ slot: r.slot as DeckSlotKind, cardId: r.card_id, count: r.count })),
+    };
+  }
+
   private usageStatements(deltas: UsageDelta[], now: number) {
     return deltas.map((d) =>
       this.d1

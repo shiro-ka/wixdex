@@ -1,12 +1,8 @@
 import type { RequestHandler } from './$types';
 import { ctx } from '$lib/server/context';
 import { resolveAtName } from '$lib/server/resolveUser';
-import { cardImageUrl } from '$lib/utils/cardImages';
-import { loadDeckCards, ogThumbPath, pickOgCard } from '$lib/server/og/card';
-import { fetchImageDataUri, renderOg } from '$lib/server/og/render';
-import type { OgCardPlacement } from '$lib/server/og/design';
-
-const PLACEMENTS: OgCardPlacement[] = ['whole', 'crop', 'tilt'];
+import { OG_CACHE } from '$lib/server/og/render';
+import { ogKey } from '$lib/server/og/store';
 
 async function fallback(fetchImpl: typeof fetch): Promise<Response> {
   const res = await fetchImpl('/og.png');
@@ -17,29 +13,15 @@ async function fallback(fetchImpl: typeof fetch): Promise<Response> {
 }
 
 export const GET: RequestHandler = async (event) => {
-  try {
-    const { db, decks } = ctx(event);
-    const resolved = await resolveAtName(db, event.params.username);
-    if (!resolved) return fallback(event.fetch);
-    const deck = await decks.getPublicDeckBySlug(resolved.user.id, event.params.slug);
-    if (!deck) return fallback(event.fetch);
+  const { env, db, decks } = ctx(event);
+  const resolved = await resolveAtName(db, event.params.username);
+  if (!resolved) return fallback(event.fetch);
+  const deck = await decks.getPublicDeckBySlug(resolved.user.id, event.params.slug);
+  if (!deck) return fallback(event.fetch);
 
-    const cards = await loadDeckCards(deck.slots, event.fetch);
-    const card = pickOgCard(deck.slots, cards);
-    const [imageSrc, logoSrc] = await Promise.all([
-      card ? fetchImageDataUri(cardImageUrl(ogThumbPath(card.image))) : Promise.resolve(null),
-      fetchImageDataUri(new URL('/wixdex.png', event.url).href, event.fetch),
-    ]);
-    if (!logoSrc) return fallback(event.fetch);
-
-    const p = event.url.searchParams.get('p') as OgCardPlacement | null;
-    return await renderOg(
-      { name: deck.name, atName: resolved.atName, imageSrc },
-      logoSrc,
-      event.platform?.context,
-      p && PLACEMENTS.includes(p) ? p : undefined,
-    );
-  } catch {
-    return fallback(event.fetch);
-  }
+  const obj = await env.OG_IMAGES.get(ogKey(deck.id, deck.updatedAt));
+  if (!obj) return fallback(event.fetch);
+  return new Response(obj.body as unknown as ReadableStream, {
+    headers: { 'Content-Type': 'image/png', 'Cache-Control': OG_CACHE },
+  });
 };

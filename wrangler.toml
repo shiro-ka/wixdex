@@ -30,6 +30,10 @@ id = "cf31a4c1699d45569144f0fa3ed73f67"
 binding = "RATE_LIMIT"
 id = "62ad51eb191b4bb6949a279ccaf92343"
 
+[[r2_buckets]]
+binding = "OG_IMAGES"
+bucket_name = "wixdex-og"
+
 [vars]
 APP_URL = "https://wixdex.cards"
 
@@ -61,3 +65,7 @@ id = "3bb0c362f87541458b306e1d2f49d96c"
 [[env.preview.kv_namespaces]]
 binding = "RATE_LIMIT"
 id = "e46bcfd04d3541fdb9d028600feb4902"
+
+[[env.preview.r2_buckets]]
+binding = "OG_IMAGES"
+bucket_name = "wixdex-og-stg"

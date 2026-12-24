@@ -277,6 +277,7 @@
     currentSlug={deck.slug || deck.id}
     ownerAtName={page.data.user ? (page.data.user.username ?? page.data.user.blueskyHandle) : null}
     isPublic={deck.isPublic}
+    ogState={session.ogState}
     {isLoggedIn}
     rotateLandscape={settings.rotateLandscape}
     onSetPublic={session.setPublic}
