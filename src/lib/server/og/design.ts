@@ -1,7 +1,7 @@
 export type OgCardPlacement = 'whole' | 'crop' | 'tilt';
 
 export const OG_DESIGN = {
-  version: 2,
+  version: 3,
   width: 1200,
   height: 630,
   padding: 72,
@@ -22,10 +22,12 @@ export const OG_DESIGN = {
     maxLines: 3,
     lineHeight: 1.25,
     weight: 700,
+    gap: 24,
   },
   author: {
     size: 36,
     weight: 400,
+    bottom: 120,
   },
   card: {
     placement: 'tilt' as OgCardPlacement,

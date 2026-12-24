@@ -23,18 +23,20 @@ function charWidth(ch: string): number {
   return (ch.codePointAt(0) ?? 0) <= 0x024f ? 0.6 : 1;
 }
 
-export function fitName(name: string, boxWidth: number, d: OgDesign): { size: number; text: string } {
-  const { sizes, maxLines } = d.name;
+export function fitName(name: string, boxWidth: number, boxHeight: number, d: OgDesign): { size: number; text: string } {
+  const { sizes, maxLines, lineHeight } = d.name;
   let em = 0;
   for (const ch of name) em += charWidth(ch);
-  const room = (size: number) => (boxWidth * maxLines * 0.9) / size;
-  for (const size of sizes) if (em <= room(size)) return { size, text: name };
+  const perLine = (size: number) => (boxWidth * 0.9) / size;
+  const linesFor = (size: number) => Math.min(maxLines, Math.floor(boxHeight / (size * lineHeight)));
+  for (const size of sizes) if (Math.ceil(em / perLine(size)) <= linesFor(size)) return { size, text: name };
   const size = sizes[sizes.length - 1];
+  const room = perLine(size) * linesFor(size);
   let out = '';
   let w = 0;
   for (const ch of name) {
     w += charWidth(ch);
-    if (w > room(size) - 1) break;
+    if (w > room - 1) break;
     out += ch;
   }
   return { size, text: `${out}…` };
@@ -77,11 +79,13 @@ export function ogLayout(deck: OgDeck, d: OgDesign, logoSrc: string, placement: 
   const card = deck.imageSrc ? cardNode(deck.imageSrc, placement, d) : null;
   const textRight = card ? card.left - d.card.textGap : d.width - p;
   const textWidth = textRight - p;
-  const fit = fitName(deck.name || '無題のデッキ', textWidth, d);
+  const textHeight = d.height - p - d.author.bottom;
+  const nameHeight = textHeight - d.brand.logoSize - d.author.size * 1.5 - d.name.gap * 2;
+  const fit = fitName(deck.name || '無題のデッキ', textWidth, nameHeight, d);
 
   const text = el(
     'div',
-    { position: 'absolute', left: p, top: p, width: textWidth, height: d.height - p * 2, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' },
+    { position: 'absolute', left: p, top: p, width: textWidth, height: textHeight, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' },
     [
       el('div', { display: 'flex', alignItems: 'center', gap: d.brand.gap, height: d.brand.logoSize }, [
         img(logoSrc, d.brand.logoSize, d.brand.logoSize),
@@ -92,7 +96,7 @@ export function ogLayout(deck: OgDeck, d: OgDesign, logoSrc: string, placement: 
       ]),
       el(
         'div',
-        { display: 'block', color: d.color.text, fontSize: fit.size, fontWeight: d.name.weight, lineHeight: d.name.lineHeight, lineClamp: d.name.maxLines },
+        { display: 'block', color: d.color.text, fontSize: fit.size, fontWeight: d.name.weight, lineHeight: d.name.lineHeight, lineClamp: d.name.maxLines, wordBreak: 'break-word', overflow: 'hidden' },
         fit.text,
       ),
       el(
