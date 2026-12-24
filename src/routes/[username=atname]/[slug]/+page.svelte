@@ -76,61 +76,68 @@
       </div>
     {/if}
 
-    {#if loading}
-      <div class="state" data-suisou-layout="row middle">
-        <progress
-          style="--suisou-size-spinner: 2.5rem"
-          aria-label="読み込み中"
-        ></progress>
+    <section
+      class="lrig-tray"
+      data-suisou-tray
+      data-suisou-layout="stack"
+      aria-busy={loading ? 'true' : undefined}
+    >
+      <h2 data-suisou-text="fs-16">
+        Lrig Deck <span data-suisou-text="fs-14" data-suisou="note">({lrigDeck.length})</span>
+      </h2>
+      <div class="lrig-grid" data-suisou-layout="grid gap-1">
+        {#each lrigDeck as card, i (`lrig-${card.cardID}-${i}`)}
+          <CardImage
+            {card}
+            src={cardImageUrl(card.image)}
+            alt={card.name}
+            class="card-img"
+            showLifeBurst
+          />
+        {/each}
       </div>
-    {:else}
-      <section data-suisou-tray data-suisou-layout="stack">
-        <h2 data-suisou-text="fs-16">
-          Lrig Deck <span data-suisou-text="fs-14" data-suisou="note">({lrigDeck.length})</span>
-        </h2>
-        <div class="lrig-grid" data-suisou-layout="grid gap-1">
-          {#each lrigDeck as card, i (`lrig-${card.cardID}-${i}`)}
-            <CardImage
-              {card}
-              src={cardImageUrl(card.image)}
-              alt={card.name}
-              class="card-img"
-              showLifeBurst
-            />
-          {/each}
-        </div>
-      </section>
+    </section>
 
-      <section data-suisou-tray>
-        <div data-suisou-layout="row between">
-          <h2 data-suisou-text="fs-16">
-            Main Deck <span data-suisou-text="fs-14" data-suisou="note">({mainDeck.length})</span>
-          </h2>
-          <span data-suisou="note">LB {lifeBurstCount}</span>
-        </div>
-        <div class="main-grid" data-suisou-layout="grid gap-1">
-          {#each mainDeck as card, i (`main-${card.cardID}-${i}`)}
-            <CardImage
-              {card}
-              src={cardImageUrl(card.image)}
-              alt={card.name}
-              class="card-img"
-              showLifeBurst
-            />
-          {/each}
-        </div>
-      </section>
-    {/if}
+    <section class="main-tray" data-suisou-tray aria-busy={loading ? 'true' : undefined}>
+      <div data-suisou-layout="row between">
+        <h2 data-suisou-text="fs-16">
+          Main Deck <span data-suisou-text="fs-14" data-suisou="note">({mainDeck.length})</span>
+        </h2>
+        <span data-suisou="note">LB {lifeBurstCount}</span>
+      </div>
+      <div class="main-grid" data-suisou-layout="grid gap-1">
+        {#each mainDeck as card, i (`main-${card.cardID}-${i}`)}
+          <CardImage
+            {card}
+            src={cardImageUrl(card.image)}
+            alt={card.name}
+            class="card-img"
+            showLifeBurst
+          />
+        {/each}
+      </div>
+    </section>
+    <p class="sr-status" role="status">{loading ? '' : 'カードを読み込みました'}</p>
   </div>
 </div>
 
 <style>
-
   .back {
     display: inline-block;
   }
-  .state {
-    padding-block: 4rem;
+  .lrig-tray[aria-busy='true'] {
+    min-block-size: 10rem;
+  }
+  .main-tray[aria-busy='true'] {
+    min-block-size: 24rem;
+  }
+  .sr-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .page :global(.card-img) {
     width: 100%;

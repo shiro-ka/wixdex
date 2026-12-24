@@ -216,15 +216,12 @@
   class:strip-mode={!isMd}
   data-suisou-layout="grow"
   data-suisou="scroll-x m:scroll-y"
+  data-suisou-tray={loading ? '' : undefined}
+  aria-busy={loading ? 'true' : undefined}
   style="touch-action: {isMd ? 'pan-y' : 'pan-x'}"
 >
   {#if loading}
-    <div class="state" data-suisou-layout="row middle">
-      <progress
-        style="--suisou-size-spinner: 2.5rem"
-        aria-label="読み込み中"
-      ></progress>
-    </div>
+    <div class="state"></div>
   {:else if loadError}
     <div class="state pad" data-suisou-layout="row middle" data-suisou-text="center" data-suisou="error">
       {loadError}
@@ -263,6 +260,7 @@
     </div>
   {/if}
 </div>
+<p class="sr-status" role="status">{loading || loadError ? '' : 'カードを読み込みました'}</p>
 
 <style>
   .cell-box {
@@ -280,6 +278,14 @@
   .state {
     width: 100%;
     height: 8rem;
+  }
+  .sr-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .state.pad {
     padding-inline: var(--suisou-space-3);
