@@ -20,7 +20,7 @@ const img = (src: string, width: number, height: number, style: Style = {}): OgN
 });
 
 function charWidth(ch: string): number {
-  return /[\u0000-ɏ]/.test(ch) ? 0.6 : 1;
+  return (ch.codePointAt(0) ?? 0) <= 0x024f ? 0.6 : 1;
 }
 
 export function fitName(name: string, boxWidth: number, d: OgDesign): { size: number; text: string } {
