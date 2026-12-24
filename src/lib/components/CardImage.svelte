@@ -115,6 +115,9 @@
     cursor: pointer;
   }
 
+  .frame {
+    width: 100%;
+  }
   .frame :global(img) {
     object-fit: contain;
   }

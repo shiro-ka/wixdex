@@ -216,12 +216,11 @@
   class:strip-mode={!isMd}
   data-suisou-layout="grow"
   data-suisou="scroll-x m:scroll-y"
-  data-suisou-tray={loading ? '' : undefined}
-  aria-busy={loading ? 'true' : undefined}
   style="touch-action: {isMd ? 'pan-y' : 'pan-x'}"
 >
   {#if loading}
     <div class="state"></div>
+    <div class="loading-plate" data-suisou-tray aria-busy="true"></div>
   {:else if loadError}
     <div class="state pad" data-suisou-layout="row middle" data-suisou-text="center" data-suisou="error">
       {loadError}
@@ -279,6 +278,14 @@
     width: 100%;
     height: 8rem;
   }
+  .loading-plate {
+    position: absolute;
+    inset: 0;
+  }
+  .grid-mode .loading-plate {
+    inset: -1px;
+    border-radius: 0.75rem;
+  }
   .sr-status {
     position: absolute;
     width: 1px;
@@ -292,6 +299,7 @@
   }
 
   .scroller {
+    position: relative;
     min-height: 0;
     max-width: 100%;
     padding-block: 12px;
