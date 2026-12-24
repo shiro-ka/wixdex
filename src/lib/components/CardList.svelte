@@ -278,7 +278,7 @@
     width: 100%;
     height: 8rem;
   }
-  .loading-plate {
+  .scroller .loading-plate {
     position: absolute;
     inset: 0;
   }
